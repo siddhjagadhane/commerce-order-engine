@@ -6,6 +6,8 @@ import com.siddharth.commerce_order_engine.exception.ResourceNotFoundException;
 import com.siddharth.commerce_order_engine.model.Product;
 import com.siddharth.commerce_order_engine.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -40,6 +42,7 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    @Cacheable(value ="products", key = "#id")
     public ProductResponse getProductById(Long id){
         Product product = productRepository.findById(id)
                 .orElseThrow(()->new ResourceNotFoundException("Product not found with id: " + id));
@@ -47,6 +50,7 @@ public class ProductService {
     }
 
     @Transactional
+    @CacheEvict(value = "products", key = "#id")
     public ProductResponse updateStock(Long id, int newStock){
         if(newStock <0){
             throw new IllegalArgumentException("Stock can not be negative");

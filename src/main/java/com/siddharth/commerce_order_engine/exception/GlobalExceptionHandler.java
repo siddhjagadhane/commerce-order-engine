@@ -57,4 +57,12 @@ public class GlobalExceptionHandler {
         problem.setProperty("timestamp", Instant.now());
         return problem;
     }
+
+    @ExceptionHandler(org.springframework.dao.ConcurrencyFailureException.class)
+    public ProblemDetail handleConcurrencyFailure(Exception ex){
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Resource was modified concurrently. please retry your request.");
+        problem.setTitle("Concurrent Modification Conflict");
+        problem.setProperty("timestamp", Instant.now());
+        return problem;
+    }
 }

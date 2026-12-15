@@ -12,6 +12,8 @@ import com.siddharth.commerce_order_engine.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Comparator;
 import java.util.List;
 import java.math.BigDecimal;
 
@@ -22,6 +24,7 @@ public class OrderService {
     private final ProductRepository productRepository;
 
     @Transactional
+
     public OrderResponse placeOrder(CreateOrderRequest request, String customerEmail){
         Order order = Order.builder()
                 .customerEmail(customerEmail)
@@ -31,8 +34,12 @@ public class OrderService {
 
         BigDecimal totalAmount = BigDecimal.ZERO;
 
-        for(OrderItemRequest itemReq : request.items()){
-            Product product = productRepository.findById(itemReq.productId())
+        List<OrderItemRequest> sortedItems = request.items().stream()
+                .sorted(Comparator.comparing(OrderItemRequest:: productId))
+                .toList();
+
+        for(OrderItemRequest itemReq : sortedItems){
+            Product product = productRepository.findByIdWithLock(itemReq.productId())
                     .orElseThrow(()-> new ResourceNotFoundException( "Product not found with id: " + itemReq.productId()));
 
             if(product.getStockQuantity()< itemReq.quantity()){
