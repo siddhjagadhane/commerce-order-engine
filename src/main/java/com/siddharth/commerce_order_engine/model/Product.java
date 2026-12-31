@@ -34,7 +34,7 @@ public class Product {
     @Column(nullable = false)
     private Integer stockQuantity;
 
-    @Column(nullable = false, length = 60)
+    @Column(name = "category",nullable = false, length = 100)
     private String category;
 
     @Version
